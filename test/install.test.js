@@ -9,7 +9,7 @@ import semver from "semver";
 
 const metadata = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 
-for (const version of ["0.2.0-rc.2", "0.2.1-rc.2", "0.2.1-rc.3", "0.2.1-rc.4", "0.2.2-alpha.2", "0.2.9", "0.2.1-rc.1", "0.3.0-alpha.1", "0.3.0"]) {
+for (const version of ["0.2.0-rc.2", "0.2.1-rc.2", "0.2.1-rc.3", "0.2.1-rc.4", "0.2.2-alpha.2", "0.2.3-alpha.4", "0.2.9", "0.2.1-rc.1", "0.3.0-alpha.1", "0.3.0"]) {
   test(`Windows installer compatibility check: ${version}`, { skip: process.platform !== "win32" }, async (t) => {
     const root = await mkdtemp(join(tmpdir(), "dsdd-install-"));
     t.after(() => rm(root, { recursive: true, force: true }));

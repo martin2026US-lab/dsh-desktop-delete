@@ -63,7 +63,7 @@ Uses a bounded range: `0.2.0-rc.2 || >=0.2.1-rc.2 <0.3.0-0`. Harness includes pr
 
 The range prevents compatible 0.2.x upgrades from being blocked solely by an exact-version list. Before deleting, the plugin still verifies required service/lifecycle capabilities, session identity, native writer ownership and managed-directory bounds. Newer runtimes use the public `stat().location` field when available; older ones retain the checked JSONL locator fallback. Unsupported interfaces refuse deletion before activity/archive mutation. There is still no public one-session deletion API in the reviewed releases; lifecycle cleanup uses checked internals.
 
-CI runs daily at 02:00 UTC (10:00 Asia/Singapore), on pushes, and manually. It discovers the newest published runtime inside the declared range and tests it alongside four baselines on Windows/Linux. Failures appear in GitHub Actions; CI does not change installed plugins or publish fixes automatically. The 0.3.x family requires a new review. A version range and passing tests cannot guarantee permanent compatibility.
+CI runs daily at 02:00 UTC (10:00 Asia/Singapore), on pushes, and manually. On Windows and Ubuntu it tests the [runtime baselines](test/integration/README.md), including 0.2.3-alpha.4, and the newest published runtime inside the declared range. Failures appear in GitHub Actions; CI does not change installed plugins or publish fixes automatically. The 0.3.x family requires a new review. A version range and passing tests cannot guarantee permanent compatibility.
 
 Installed-desktop menu interaction has not been repeated for these new versions. Refused deletes preserve the conversation whenever rollback succeeds.
 

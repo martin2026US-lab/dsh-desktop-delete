@@ -1,6 +1,6 @@
 # Native-runtime integration tests
 
-These eight tests exercise actual Harness services with disposable histories under the operating system's temporary directory. They never use an existing user profile, credentials, or model calls.
+These nine tests exercise actual Harness services with disposable histories under the operating system's temporary directory. They never use an existing user profile, credentials, or model calls.
 
 ## Public 0.2.1-rc.2 runtime (recommended)
 
@@ -28,13 +28,13 @@ DSH_RUNTIME_ROOT="$PWD/test/integration/runtime" npm run test:integration
 ## Test a newer supported runtime
 
 ```sh
-node scripts/prepare-runtime.mjs 0.2.1-rc.3 test/integration/selected-runtime
+node scripts/prepare-runtime.mjs 0.2.3-alpha.4 test/integration/selected-runtime
 npm install --ignore-scripts --prefix test/integration/selected-runtime
 ```
 
-Set `DSH_RUNTIME_ROOT` to that selected-runtime directory and run the same integration command. Preparation pins all DSH packages to the requested version and reads its official Cordis peer range. It does not bypass dependency conflicts.
+Set `DSH_RUNTIME_ROOT` to that selected-runtime directory and run the same integration command. Preparation pins all DSH packages to the requested version and reads its official Cordis peer range. Runtimes that use the separate Session Store also install the matching Session Store and persisted SessionData services.
 
-GitHub Actions tests rc.2, rc.3, rc.4, 0.2.2-alpha.2 and the newest eligible npm release on Windows/Linux. Discovery runs on pushes and daily at 02:00 UTC. The standalone suite runs separately; nine Windows installer tests skip on Linux.
+GitHub Actions tests 0.2.1-rc.2 through rc.4, 0.2.2-alpha.2, 0.2.3-alpha.3, 0.2.3-alpha.4 and the newest eligible npm release on Windows and Ubuntu. Discovery runs on pushes and daily at 02:00 UTC. The standalone suite includes ten installer checks that run on Windows.
 
 ## Extracted desktop runtime (alternative)
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, access, rm, readFile, writeFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
-import { runtime, runtimeModule } from './runtime-fixture.mjs';
+import { historyHeader, runtime, runtimeModule } from './runtime-fixture.mjs';
 import { deleteSession } from '../../lib/index.js';
 import { zstdCompressSync } from 'node:zlib';
 const { releasedV3SessionFormatCodec } = await runtimeModule('dsh-session-format-v2-to-v3');
@@ -19,7 +19,7 @@ async function fixture(t, options = {}) {
 }
 
 async function legacy(f, id, compression, { invalid = false } = {}) {
-  const header = { ...f.ctx.sessions.prepare(id, {meta:{cwd:f.cwd}}).header, version:3, delegationDepth:0 };
+  const header = { ...historyHeader(f.ctx, id, f.cwd), version:3, delegationDepth:0 };
   const path = f.ctx.sessionPersistence.locate(header).path.replace('session.v4.', 'session.v3.');
   await mkdir(dirname(path), {recursive:true});
   const event = {type:'session/title', seq:0, time:header.createdAt, data:{title:'Legacy disposable history',source:{kind:'user'},messageSeqs:[]}};
@@ -89,6 +89,19 @@ test('real cold archived session deletes all files and survives a restart',async
   assert.deepEqual(f.ctx.workspaceRegistry.archivedSessionIds,[]);
   await f.ctx.fiber.dispose();const restarted=await runtime(f.root);t.after(()=>restarted.fiber.dispose());
   assert.equal(await restarted.sessionPersistence.stat('cold'),undefined);
+});
+test('real Cordis notification failure preserves the committed deletion result', async t => {
+  const f = await fixture(t);
+  const target = await f.create('notify');
+  await f.ctx.sessions.flush(target.agent.session);
+  const path = await f.ctx.sessionPersistence.resolveCurrentLog('notify');
+  await target.dispose();
+  f.ctx.on('api-session/removed', () => { throw new Error('injected notification failure'); });
+
+  assert.deepEqual(await deleteSession(f.ctx, 'notify'), { sessionId: 'notify', deleted: true });
+  await assert.rejects(access(dirname(path)), { code: 'ENOENT' });
+  assert.equal(await f.ctx.sessionPersistence.stat('notify'), undefined);
+  assert.equal(f.workspace.sessionIds.includes('notify'), false);
 });
 test('real JSONL writer ownership prevents deletion by another Host',async t=>{
   const f=await fixture(t);const target=await f.create('held');await f.ctx.sessions.flush(target.agent.session);await target.dispose();
